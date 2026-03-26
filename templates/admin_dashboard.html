@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<h2 class="mb-4">Admin Dashboard</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Volunteers</h5>
+                <p class="card-text display-4">{{ stats.total_volunteers }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Pending</h5>
+                <p class="card-text display-4">{{ stats.pending_approvals }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Events</h5>
+                <p class="card-text display-4">{{ stats.total_events }}</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Upcoming events</h5>
+                <p class="card-text display-4">{{ stats.upcoming_events }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12 mb-3 text-end">
+        <a href="{{ url_for('admin.manage_certificates') }}" class="btn btn-info text-white">Manage Certificates</a>
+    </div>
+</div>
+
+<!-- Search Bar -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-body">
+        <h5 class="card-title">Search Volunteers</h5>
+        <form method="GET" action="{{ url_for('admin.dashboard') }}" class="row g-3">
+            <div class="col-md-4">
+                <input type="text" name="q" class="form-control" placeholder="Search by name or email..."
+                    value="{{ search_params.q }}">
+            </div>
+            <div class="col-md-2">
+                <select name="edu" class="form-select">
+                    <option value="">Education Level</option>
+                    <option value="graduated" {% if search_params.edu=='graduated' %}selected{% endif %}>Graduated
+                    </option>
+                    <option value="undergraduate" {% if search_params.edu=='undergraduate' %}selected{% endif %}>
+                        Undergraduate</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="dept" class="form-select">
+                    <option value="">Department</option>
+                    <option value="hr" {% if search_params.dept=='hr' %}selected{% endif %}>HR</option>
+                    <option value="pr" {% if search_params.dept=='pr' %}selected{% endif %}>PR</option>
+                    <option value="fr" {% if search_params.dept=='fr' %}selected{% endif %}>FR</option>
+                    <option value="media" {% if search_params.dept=='media' %}selected{% endif %}>Media</option>
+                    <option value="event management" {% if search_params.dept=='event management' %}selected{% endif %}>
+                        Event Management</option>
+                    <option value="emergencies" {% if search_params.dept=='emergencies' %}selected{% endif %}>
+                        Emergencies</option>
+                    <option value="general" {% if search_params.dept=='general' %}selected{% endif %}>General</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <input type="number" name="exp" class="form-control" placeholder="Min Experience (Years)"
+                    value="{{ search_params.exp }}">
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary">Search</button>
+            </div>
+        </form>
+        {% if search_params.q or search_params.edu or search_params.exp or search_params.dept %}
+        <div class="mt-2 text-end">
+            <a href="{{ url_for('admin.dashboard') }}" class="text-muted small">Clear Search</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        {% if search_params.q or search_params.edu or search_params.exp or search_params.dept %}
+        <h3>Search Results</h3>
+        {% if not pending_volunteers and not approved_volunteers %}
+        <p class="text-muted">No volunteers found matching your criteria.</p>
+        {% endif %}
+        {% endif %}
+
+        {% if pending_volunteers %}
+        <h4 class="mt-4">Pending Approvals ({{ pending_volunteers|length }})</h4>
+        <div class="list-group mb-4">
+            {% for user in pending_volunteers %}
+            <div class="list-group-item shadow-sm mb-2 border-start border-warning border-4">
+                <div class="d-flex w-100 justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">{{ user.full_name }}</h5>
+                        <small class="text-muted">{{ user.email }} | {{ user.phone_number }}</small>
+                        <p class="mb-1 mt-1 text-secondary">Edu: {{ user.educational_level|capitalize }} | Dept: {{
+                            user.department|capitalize }}</p>
+                    </div>
+                    <div class="btn-group">
+                        <a href="{{ url_for('admin.approve_user', volunteer_id=user.volunteer_id) }}"
+                            class="btn btn-success btn-sm">Approve</a>
+                        <a href="{{ url_for('admin.reject_user', volunteer_id=user.volunteer_id) }}"
+                            class="btn btn-danger btn-sm">Reject</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% elif not search_params.q and not search_params.edu and not search_params.exp and not search_params.dept %}
+        <p class="text-muted">No pending approvals.</p>
+        {% endif %}
+
+        {% if approved_volunteers %}
+        <h4 class="mt-4">Approved Volunteers ({{ approved_volunteers|length }})</h4>
+        <div class="list-group mb-4">
+            {% for user in approved_volunteers %}
+            <div class="list-group-item shadow-sm mb-2 border-start border-success border-4">
+                <div class="d-flex w-100 justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1">{{ user.full_name }}</h5>
+                        <small class="text-muted">{{ user.email }} | {{ user.phone_number }}</small>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('admin.volunteer_stats', volunteer_id=user.volunteer_id) }}"
+                            class="btn btn-outline-primary btn-sm">Stats</a>
+                        <button type="button" class="btn btn-outline-info btn-sm" data-bs-toggle="modal"
+                            data-bs-target="#userModal{{ user.volunteer_id }}">
+                            Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <!-- User Detail Modal (Shared or separate, but for search results we need it here too) -->
+            <div class="modal fade" id="userModal{{ user.volunteer_id }}" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">Volunteer Details: {{ user.full_name }}</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Email:</strong> {{ user.email }}</p>
+                                    <p><strong>Phone:</strong> {{ user.phone_number }}</p>
+                                    <p><strong>National ID:</strong> {{ user.national_id }}</p>
+                                    <p><strong>Date of Birth:</strong> {{ user.date_of_birth }}</p>
+                                    <p><strong>City:</strong> {{ user.city }}</p>
+                                    <p><strong>Gender:</strong> {{ user.gender }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Department:</strong> {{ user.department|capitalize }}</p>
+                                    <p><strong>Education:</strong> {{ user.educational_level|capitalize }}</p>
+                                    {% if user.educational_level == 'graduated' %}
+                                    <p><strong>Faculty:</strong> {{ user.faculty }}</p>
+                                    {% else %}
+                                    <p><strong>Academic Year:</strong> {{ user.academic_year }}</p>
+                                    {% endif %}
+                                    <p><strong>Volunteering Experience:</strong> {{ 'Yes' if
+                                        user.has_volunteering_experience else 'No' }}</p>
+                                    {% if user.has_volunteering_experience %}
+                                    <p><strong>Years of Experience:</strong> {{ user.years_of_experience }}</p>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <hr>
+                            <h6>Skills</h6>
+                            <p>{{ user.skills or 'No specific skills listed.' }}</p>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                            <span class="badge bg-success">Already Approved</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="col-md-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Recent Events</h3>
+            <div>
+                <a href="{{ url_for('admin.manage_positions') }}" class="btn btn-outline-info btn-sm me-2">Manage
+                    Positions</a>
+                <a href="{{ url_for('admin.create_event') }}" class="btn btn-primary btn-sm">Create Event</a>
+            </div>
+        </div>
+        <div class="list-group">
+            {% for event in events[:5] %}
+            <div class="list-group-item shadow-sm mb-2">
+                <div class="d-flex w-100 justify-content-between">
+                    <h6 class="mb-1">{{ event.event_name }}</h6>
+                    <small>{{ event.event_date }}</small>
+                </div>
+                <p class="mb-1 small">Status: <span
+                        class="badge bg-{{ 'success' if event.event_status == 'completed' else 'primary' if event.event_status == 'upcoming' else 'secondary' }}">{{
+                        event.event_status }}</span></p>
+                <div class="mt-2">
+                    <a href="{{ url_for('admin.edit_event', event_id=event.event_id) }}"
+                        class="btn btn-outline-secondary btn-xs"
+                        style="font-size: 0.75rem; padding: 0.1rem 0.4rem;">Edit</a>
+                    <a href="{{ url_for('admin.manage_applications', event_id=event.event_id) }}"
+                        class="btn btn-outline-dark btn-xs" style="font-size: 0.75rem; padding: 0.1rem 0.4rem;">Apps</a>
+                    {% if event.event_status != 'completed' and event.event_status != 'cancelled' %}
+                    <a href="{{ url_for('admin.complete_event', event_id=event.event_id) }}"
+                        class="btn btn-success btn-xs" style="font-size: 0.75rem; padding: 0.1rem 0.4rem;">Complete</a>
+                    <a href="{{ url_for('admin.cancel_event', event_id=event.event_id) }}" class="btn btn-danger btn-xs"
+                        style="font-size: 0.75rem; padding: 0.1rem 0.4rem;">Cancel</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+                <p class="text-muted small">No events found.</p>
+            {% endfor %}
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
+            <h3>Recent Feedback</h3>
+            <a href="{{ url_for('admin.view_ratings') }}" class="btn btn-outline-primary btn-sm">View All</a>
+        </div>
+        <div class="list-group shadow-sm">
+            {% for rating in recent_ratings %}
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h6 class="mb-1 text-primary">{{ rating.rating_volunteer.full_name }}</h6>
+                    <span class="badge bg-info text-dark">Rating: {{ rating.rating }}/5</span>
+                </div>
+                <p class="mb-1 small"><strong>Event:</strong> {{ rating.event.event_name }}</p>
+                {% if rating.review_text %}
+                <p class="mb-0 small text-muted italic">"{{ rating.review_text[:60] }}{{ '...' if rating.review_text|length > 60 }}"</p>
+                {% endif %}
+            </div>
+            {% else %}
+            <p class="text-muted">No feedback received yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

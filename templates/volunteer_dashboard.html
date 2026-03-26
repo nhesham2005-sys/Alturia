@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Volunteer Management System{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card mb-4 shadow-sm border-0">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Volunteer Profile</h5>
+            </div>
+            <div class="card-body">
+                <h4 class="card-title text-primary">{{ current_user.full_name }}</h4>
+                <div class="mb-3">
+                    <span class="badge bg-info text-dark">{{ level }} Volunteer</span>
+                    <span class="badge bg-secondary">{{ current_user.department|capitalize }}</span>
+                </div>
+                <hr>
+                <div class="row small text-muted">
+                    <div class="col-6 mb-2"><strong>Total Hours:</strong></div>
+                    <div class="col-6 mb-2">{{ "%.1f"|format(total_hours) }}</div>
+
+                    <div class="col-6 mb-2"><strong>Member Since:</strong></div>
+                    <div class="col-6 mb-2">{{ current_user.created_at.strftime('%Y-%m-%d') }}</div>
+
+                    <div class="col-6"><strong>City:</strong></div>
+                    <div class="col-6">{{ current_user.city }}</div>
+                </div>
+                <div class="d-grid mt-3">
+                    <a href="{{ url_for('volunteer.edit_profile') }}" class="btn btn-outline-primary btn-sm">Edit
+                        Profile</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4 text-center p-3">
+            <h6 class="text-muted">Explore Opportunities</h6>
+            <a href="{{ url_for('volunteer.positions_list') }}" class="btn btn-primary">View Open Positions</a>
+            <small class="mt-2 text-muted">Long-term roles & leadership</small>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>My Applications</h3>
+            <div>
+                <a href="{{ url_for('volunteer.request_certificate') }}" class="btn btn-outline-info me-2">Request
+                    Certificate</a>
+                <a href="{{ url_for('volunteer.events_list') }}" class="btn btn-success">Browse Events</a>
+            </div>
+        </div>
+
+        {% if applications %}
+        <div class="list-group">
+            {% for app in applications %}
+            <div class="list-group-item list-group-item-action flex-column align-items-start">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ app.event.event_name }}</h5>
+                    <small>Applied: {{ app.applied_at.strftime('%Y-%m-%d') }}</small>
+                </div>
+                <p class="mb-1">
+                    <strong>Date:</strong> {{ app.event.event_date }} | <strong>Time:</strong> {{ app.event.event_time
+                    }}<br>
+                    <strong>Location:</strong> {{ app.event.location }} | <strong>Hours:</strong> {{
+                    app.event.duration_hours }}
+                </p>
+                <p class="mb-1">{{ app.event.description[:100] }}...</p>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span
+                        class="badge bg-{{ 'warning' if app.application_status == 'pending' else 'success' if app.application_status == 'approved' else 'danger' }}">
+                        Status: {{ app.application_status|title }}
+                    </span>
+                    {% if app.application_status == 'approved' and app.event.event_status == 'completed' %}
+                    <span class="badge bg-success">Completed & Credited</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info py-2">No active applications.</div>
+        {% endif %}
+
+        <h3 class="mt-4">Participation History</h3>
+        {% if participation_history %}
+        <div class="list-group shadow-sm">
+            {% set rated_event_ids = current_user.ratings | map(attribute='event_id') | list %}
+            {% for record in participation_history %}
+            <div class="list-group-item d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-0">{{ record.event.event_name }}</h6>
+                    <small class="text-muted">{{ record.event.event_date.strftime('%Y-%m-%d') }}</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-success mb-1">{{ record.hours_credited }} hrs</span>
+                    <br>
+                    {% if record.event_id in rated_event_ids %}
+                        <span class="badge bg-light text-dark border">Rated</span>
+                    {% else %}
+                        <a href="{{ url_for('volunteer.rate_event', event_id=record.event_id) }}" class="btn btn-sm btn-outline-primary py-0" style="font-size: 0.75rem;">Rate Event</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-light border py-2">No participation records yet. Complete events to see your history
+            here!</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Home - Volunteer Management System{% endblock %}
+{% block content %}
+<div class="jumbotron text-center bg-light p-5 rounded">
+    <h1 class="display-4">Welcome to Altruism</h1>
+    <p class="lead">Join us to make a difference in our community.</p>
+    <hr class="my-4">
+    <p>Sign up to browse and apply for upcoming volunteer opportunities.</p>
+    {% if not current_user.is_authenticated %}
+    <a class="btn btn-primary btn-lg" href="{{ url_for('auth.register') }}" role="button">Get Started</a>
+    <a class="btn btn-secondary btn-lg" href="{{ url_for('auth.login') }}" role="button">Login</a>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Volunteer Stats - {{ volunteer.full_name }}{% endblock %}
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Volunteer Stats: {{ volunteer.full_name }}</li>
+            </ol>
+        </nav>
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Volunteer Stats: {{ volunteer.full_name }}</h2>
+            <div class="badge bg-{{ 'success' if volunteer.account_status == 'approved' else 'warning' }} p-2">
+                Status: {{ volunteer.account_status|capitalize }}
+            </div>
+        </div>
+        <p class="text-muted">{{ volunteer.email }} | {{ volunteer.phone_number }}</p>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-success shadow">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Volunteer Hours</h5>
+                <p class="card-text display-3">{{ "%.1f"|format(total_hours) }}</p>
+                <small>Credited from completed events</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-primary shadow">
+            <div class="card-body text-center">
+                <h5 class="card-title">Events Attended</h5>
+                <p class="card-text display-3">{{ attendance_records|length }}</p>
+                <small>Total participations recorded</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info shadow">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Applications</h5>
+                <p class="card-text display-3">{{ applications|length }}</p>
+                <small>Including pending and rejected</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Application History (Full Record)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Event Name</th>
+                                <th>Date Applied</th>
+                                <th>Result</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td><strong>{{ app.event.event_name }}</strong></td>
+                                <td>{{ app.applied_at.strftime('%Y-%m-%d') if app.applied_at else 'N/A' }}</td>
+                                <td>
+                                    <span
+                                        class="badge bg-{{ 'success' if app.application_status == 'approved' else 'danger' if app.application_status == 'rejected' else 'warning text-dark' }}">
+                                        {{ app.application_status|capitalize }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center text-muted py-4">No applications found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Attendance Record (Work Completed)</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Event Name</th>
+                                <th>Date</th>
+                                <th>Check-in Time</th>
+                                <th>Status</th>
+                                <th>Hours Credited</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in attendance_records %}
+                            <tr>
+                                <td><strong>{{ record.event.event_name }}</strong></td>
+                                <td>{{ record.event.event_date.strftime('%Y-%m-%d') }}</td>
+                                <td>{{ record.check_in_time.strftime('%I:%M %p') if record.check_in_time else 'N/A' }}
+                                </td>
+                                <td>
+                                    <span
+                                        class="badge bg-{{ 'success' if record.attendance_status == 'Present' else 'warning' if record.attendance_status == 'Late' else 'danger' }}">
+                                        {{ record.attendance_status }}
+                                    </span>
+                                </td>
+                                <td>{{ record.hours_credited }} hrs</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No attendance records found for this
+                                    volunteer.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

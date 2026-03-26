@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Manage Certificate Requests{% endblock %}
+{% block content %}
+<h3>Detail Certificate Requests</h3>
+<p><a href="{{ url_for('admin.dashboard') }}">Back to Dashboard</a></p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Volunteer</th>
+            <th>Type</th>
+            <th>Event / Details</th>
+            <th>Hours</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for req in requests %}
+        <tr>
+            <td>
+                {{ req.requesting_volunteer.full_name }}<br>
+                <small class="text-muted">{{ req.requesting_volunteer.email }}</small>
+            </td>
+            <td>{{ req.request_type|replace('_', ' ')|title }}</td>
+            <td>
+                {% if req.request_type == 'single_event' and req.event_id %}
+                {{ req.event.event_name }} ({{ req.event.event_date }})
+                {% else %}
+                Cumulative Total
+                {% endif %}
+            </td>
+            <td>{{ req.total_hours }}</td>
+            <td>
+                <span
+                    class="badge bg-{{ 'warning' if req.request_status == 'pending' else 'success' if req.request_status == 'issued' else 'danger' }}">
+                    {{ req.request_status|title }}
+                </span>
+            </td>
+            <td>
+                {% if req.request_status == 'pending' %}
+                <a href="{{ url_for('admin.process_certificate', req_id=req.request_id, action='issue') }}"
+                    class="btn btn-success btn-sm">Issue</a>
+                <a href="{{ url_for('admin.process_certificate', req_id=req.request_id, action='reject') }}"
+                    class="btn btn-danger btn-sm">Reject</a>
+                {% elif req.request_status == 'issued' %}
+                <span class="text-success">Issued</span>
+                {% else %}
+                <span class="text-muted">Rejected</span>
+                {% endif %}
+            </td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="6" class="text-center">No pending requests.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

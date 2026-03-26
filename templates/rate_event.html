@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Volunteer Management System{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">Rate Event: {{ event.event_name }}</h4>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">Please provide your feedback for this event. Your ratings help us improve future volunteering experiences.</p>
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            {{ form.work_environment_rating.label(class="form-label") }}
+                            {{ form.work_environment_rating(class="form-control", type="number", min="1", max="5") }}
+                            <small class="text-muted">1 (Poor) to 5 (Excellent)</small>
+                            {% for error in form.work_environment_rating.errors %}
+                                <span class="text-danger small d-block">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.team_collaboration_rating.label(class="form-label") }}
+                            {{ form.team_collaboration_rating(class="form-control", type="number", min="1", max="5") }}
+                            <small class="text-muted">1 (Poor) to 5 (Excellent)</small>
+                            {% for error in form.team_collaboration_rating.errors %}
+                                <span class="text-danger small d-block">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            {{ form.organization_rating.label(class="form-label") }}
+                            {{ form.organization_rating(class="form-control", type="number", min="1", max="5") }}
+                            <small class="text-muted">1 (Poor) to 5 (Excellent)</small>
+                            {% for error in form.organization_rating.errors %}
+                                <span class="text-danger small d-block">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.task_clarity_rating.label(class="form-label") }}
+                            {{ form.task_clarity_rating(class="form-control", type="number", min="1", max="5") }}
+                            <small class="text-muted">1 (Poor) to 5 (Excellent)</small>
+                            {% for error in form.task_clarity_rating.errors %}
+                                <span class="text-danger small d-block">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3">
+                            {{ form.leadership_support_rating.label(class="form-label") }}
+                            {{ form.leadership_support_rating(class="form-control", type="number", min="1", max="5") }}
+                            <small class="text-muted">1 (Poor) to 5 (Excellent)</small>
+                            {% for error in form.leadership_support_rating.errors %}
+                                <span class="text-danger small d-block">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            {{ form.overall_satisfaction.label(class="form-label") }}
+                            {{ form.overall_satisfaction(class="form-control", type="number", min="1", max="5") }}
+                            <small class="text-muted">1 (Poor) to 5 (Excellent)</small>
+                            {% for error in form.overall_satisfaction.errors %}
+                                <span class="text-danger small d-block">{{ error }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        {{ form.review_text.label(class="form-label") }}
+                        {{ form.review_text(class="form-control", rows="3", placeholder="What did you think of the event overall?") }}
+                    </div>
+
+                    <div class="mb-4">
+                        {{ form.suggestions_text.label(class="form-label") }}
+                        {{ form.suggestions_text(class="form-control", rows="3", placeholder="What could we do better next time?") }}
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        {{ form.submit(class="btn btn-primary btn-lg") }}
+                        <a href="{{ url_for('volunteer.dashboard') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

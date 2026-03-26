@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}Register - Volunteer Management System{% endblock %}
+{% block content %}
+<div class="row justify-content-center mb-5">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Volunteer Registration</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="">
+                    {{ form.hidden_tag() }}
+                    <fieldset>
+                        <legend>Account Info</legend>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.full_name.label(class="form-label") }}
+                                {{ form.full_name(class="form-control") }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.email.label(class="form-label") }}
+                                {{ form.email(class="form-control") }}
+                                {% for error in form.email.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.password.label(class="form-label") }}
+                                {{ form.password(class="form-control") }}
+                                {% for error in form.password.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.confirm_password.label(class="form-label") }}
+                                {{ form.confirm_password(class="form-control") }}
+                                {% for error in form.confirm_password.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Personal Info</legend>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.phone_number.label(class="form-label") }}
+                                {{ form.phone_number(class="form-control") }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.national_id.label(class="form-label") }}
+                                {{ form.national_id(class="form-control") }}
+                                {% for error in form.national_id.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.date_of_birth.label(class="form-label") }}
+                                {{ form.date_of_birth(class="form-control", type="date") }}
+                                {% for error in form.date_of_birth.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.gender.label(class="form-label") }}
+                                {{ form.gender(class="form-control") }}
+                                {% for error in form.gender.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.city.label(class="form-label") }}
+                                {{ form.city(class="form-control") }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.department.label(class="form-label") }}
+                                {{ form.department(class="form-control") }}
+                                {% for error in form.department.errors %}
+                                <span class="text-danger small">{{ error }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>Education & Experience</legend>
+                        <div class="mb-3">
+                            {{ form.educational_level.label(class="form-label") }}
+                            {{ form.educational_level(class="form-control", id="educational_level") }}
+                        </div>
+                        <div class="mb-3" id="faculty_group" style="display:none;">
+                            {{ form.faculty.label(class="form-label") }}
+                            {{ form.faculty(class="form-control") }}
+                        </div>
+                        <div class="mb-3" id="academic_group" style="display:none;">
+                            {{ form.academic_year.label(class="form-label") }}
+                            {{ form.academic_year(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.skills.label(class="form-label") }}
+                            {{ form.skills(class="form-control", rows=3) }}
+                        </div>
+                        <div class="mb-3 form-check">
+                            {{ form.has_volunteering_experience(class="form-check-input",
+                            id="has_volunteering_experience") }}
+                            {{ form.has_volunteering_experience.label(class="form-check-label") }}
+                        </div>
+                        <div class="mb-3" id="years_experience_group" style="display:none;">
+                            {{ form.years_of_experience.label(class="form-label") }}
+                            {{ form.years_of_experience(class="form-control") }}
+                        </div>
+                    </fieldset>
+
+                    <div class="d-grid mt-4">
+                        {{ form.submit(class="btn btn-success btn-lg") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

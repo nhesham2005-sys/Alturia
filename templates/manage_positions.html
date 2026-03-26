@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Manage Positions - Admin{% endblock %}
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-dark text-white">
+                <h5 class="mb-0">Add New Position</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    <div class="mb-3">
+                        {{ form.title.label(class="form-label") }}
+                        {{ form.title(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.department.label(class="form-label") }}
+                        {{ form.department(class="form-control") }}
+                    </div>
+                    <div class="mb-3">
+                        {{ form.description.label(class="form-label") }}
+                        {{ form.description(class="form-control", rows=4) }}
+                        <small class="text-muted">Describe the role, responsibilities, and requirements.</small>
+                    </div>
+                    <div class="d-grid">
+                        {{ form.submit(class="btn btn-primary") }}
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-8">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3>Open Positions</h3>
+            <span class="badge bg-secondary">{{ positions|length }} Active</span>
+        </div>
+
+        {% if positions %}
+        <div class="table-responsive bg-white shadow-sm rounded">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Title</th>
+                        <th>Department</th>
+                        <th>Posted Date</th>
+                        <th>Apps</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for pos in positions %}
+                    <tr>
+                        <td>
+                            <strong>{{ pos.title }}</strong><br>
+                            <small class="text-muted">{{ pos.description[:50] }}...</small>
+                        </td>
+                        <td><span class="badge bg-outline-secondary">{{ pos.department|capitalize }}</span></td>
+                        <td>{{ pos.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td><span class="badge bg-info text-dark">{{ pos.applications|length }}</span></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('admin.manage_position_apps', position_id=pos.position_id) }}"
+                                    class="btn btn-outline-info">Apps</a>
+                                <a href="{{ url_for('admin.delete_position', position_id=pos.position_id) }}"
+                                    class="btn btn-outline-danger"
+                                    onclick="return confirm('Are you sure you want to delete this position?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="alert alert-info">No open positions yet. Add one to start recruiting!</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
